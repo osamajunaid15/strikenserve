@@ -71,6 +71,38 @@ header.top{position:sticky;top:0;z-index:5;background:var(--hdr);backdrop-filter
 td.in{color:var(--ok-tx)}td.out{color:var(--no-tx)}
 tr.sub td{font-weight:700;background:var(--panel2)}
 .paybox{border:1px solid var(--line);border-radius:12px;padding:12px 12px 2px;margin-bottom:12px}
+.inl{width:auto!important;margin:0!important;padding:3px 6px!important;font-weight:700}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--pend-bg);color:var(--pend-tx);margin-left:4px;vertical-align:middle}
+.modal.wide{max-width:820px}
+.cpos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.modal .cpos{grid-template-columns:minmax(0,1fr) 300px}
+@media(max-width:860px){.cpos,.modal .cpos{grid-template-columns:1fr}}
+.cfil{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.cfil button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;font-weight:600;color:var(--mute);cursor:pointer;font-size:13px}
+.cfil button.on{background:var(--felt);border-color:var(--felt);color:#fff}
+.csearch{margin:0 0 10px!important}
+.ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.ctile{position:relative;background:linear-gradient(hsl(var(--h) 70% 50% / .14),transparent 70%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 6px 10px;text-align:center;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text);font:inherit;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.ctile:active{transform:scale(.95)}
+.ctile .em{font-size:30px;line-height:1.15}
+.ctile .nm{font-weight:700;font-size:13px;line-height:1.2;word-break:break-word}
+.ctile .pr{font-size:12px;color:var(--gold);font-weight:700}
+.ctile .qb{position:absolute;top:6px;right:6px;background:var(--felt);color:#fff;border-radius:99px;min-width:22px;height:22px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px}
+@media(max-width:520px){.ctiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ctile{padding:10px 4px 8px}.ctile .em{font-size:26px}.ctile .nm{font-size:12px}}
+.ctile.sel{border-color:var(--felt);box-shadow:0 0 0 2px var(--felt) inset}
+.ccart{position:sticky;top:118px}
+.modal .ccart{position:static}
+.cline{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.cline .n{flex:1;min-width:0}.cline .n small{display:block;color:var(--mute);font-size:12px}
+.cline .qty .btn{width:30px;padding:4px 0}
+.cempty{color:var(--mute);font-size:13px;text-align:center;padding:14px 0}
+.cbar{display:none}
+@media(max-width:860px){.cbar{display:flex;position:sticky;bottom:10px;z-index:4;justify-content:space-between;align-items:center;background:var(--felt);color:#fff;border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer}}
+.emopick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.emopick button{width:40px;height:40px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
+.emopick button.on{border-color:var(--felt);box-shadow:0 0 0 2px var(--felt) inset}
+.kcard .khead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.kcard .kbal{font-size:22px;font-weight:800;color:var(--red)}
 .paybox h5{font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between}
 .brand{font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--pend-bg);color:var(--pend-tx);text-transform:uppercase;font-weight:700;letter-spacing:.5px}
@@ -165,7 +197,7 @@ const FIREBASE_CONFIG = {
   appId: "1:86008120921:web:44d3300f7a71e8c7115348"
 };
 const ADMIN_EMAIL = "ammar@strikenserve.com";   // Firebase Auth mein yeh 2 users banayein
-const STAFF_EMAIL = "staff@strikeserve.app";
+const STAFF_EMAIL = "staff@strikenserve.com";
 const CURRENCY = "Rs";
 /* Reset test data password ka SHA-256 hash (password: strike@1234).
    Password badalna ho to naye password ka sha256 yahan paste karein. */
@@ -193,7 +225,7 @@ const wordOf = t => catOf(t).word;
 const DEMO = !FIREBASE_CONFIG.apiKey;
 const DEF = {clubName:'Strike & Serve', whatsapp:'', openTime:'12:00', closeTime:'03:00', dayStartHour:6, roundTo:0,
   payTitle:'', payNumber:'', payBank:'', bookingNote:'', requireScreenshot:true, bookingOpen:true};
-const S = {settings:{...DEF}, tables:{}, bookings:{}, sessions:{}, role:null, view:'tables', btab:'pending', unsub:[], mode:'pos'};
+const S = {settings:{...DEF}, tables:{}, bookings:{}, sessions:{}, khata:{}, ccart:{}, role:null, view:'tables', btab:'pending', unsub:[], mode:'pos'};
 let DB, AUTH;
 
 /* ---------------- data layer ---------------- */
@@ -222,7 +254,7 @@ if (!DEMO) {
     logout: () => fa.signOut()
   };
 } else {
-  const LS = 'strikeserve_demo_v2';
+  const LS = 'strikeserve_demo_v3';
   const clone = v => v == null ? null : JSON.parse(JSON.stringify(v));
   const seed = () => ({settings:{...DEF}, tables:{
     t1:{name:'Snooker 1',type:'Snooker',unit:'min',ppm:8,ppmPeak:10,order:1,status:'free'},
@@ -231,7 +263,9 @@ if (!DEMO) {
     t4:{name:'PS5 - A',type:'PS5',unit:'hr',ppm:5,ppmPeak:400 / 60,order:4,status:'free'},
     t5:{name:'PS5 - B',type:'PS5',unit:'hr',ppm:5,ppmPeak:400 / 60,order:5,status:'free'},
     t6:{name:'Carrom 1',type:'Carrom',unit:'hr',ppm:200 / 60,ppmPeak:250 / 60,order:6,status:'free'}},
-    canteen:{c1:{name:'Water bottle',price:80},c2:{name:'Cold drink',price:120},c3:{name:'Chips',price:70},c4:{name:'Tea',price:60}}});
+    canteen:{c1:{name:'Water bottle',price:80,cat:'Drinks',emoji:'💧'},c2:{name:'Cold drink',price:120,cat:'Drinks',emoji:'🥤'},c3:{name:'Chips',price:70,cat:'Snacks',emoji:'🍟'},
+      c4:{name:'Tea',price:60,cat:'Tea & Coffee',emoji:'🍵'},c5:{name:'Coffee',price:150,cat:'Tea & Coffee',emoji:'☕'},c6:{name:'Biscuits',price:50,cat:'Snacks',emoji:'🍪'},
+      c7:{name:'Sandwich',price:250,cat:'Food',emoji:'🥪'},c8:{name:'Juice',price:100,cat:'Drinks',emoji:'🧃'}}});
   let mem = null; try { mem = JSON.parse(localStorage.getItem(LS)); } catch(e) {}
   if (!mem) mem = seed();
   const L = [];
@@ -273,6 +307,10 @@ const pad = n => String(n).padStart(2, '0');
 const money = n => CURRENCY + ' ' + Math.round(+n || 0).toLocaleString('en-US');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const isAdmin = () => S.role === 'admin';
+const hmOf = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+/* "HH:MM" ko ref waqt ke qareeb wale timestamp mein badlo (ref se aage ho to pichla din) */
+const tsFromHM = (v, ref) => { const [h, m] = String(v).split(':').map(Number); const d = new Date(ref); d.setHours(h, m || 0, 0, 0); let t = d.getTime(); if (t > ref + 60000) t -= 86400000; return t; };
+const backLimit = () => isAdmin() ? 24 * 3600000 : 3 * 3600000;   /* staff max 3 ghante peeche ka time */
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 const bizDate = ts => ymd(new Date(ts - (+S.settings.dayStartHour || 0) * 3600000));
@@ -348,15 +386,16 @@ function startPos(){
   const today = bizDate(DB.now()); S.today = today;
   if ((S.view === 'settings' || S.view === 'cashbook') && !isAdmin()) S.view = 'tables';
   S.unsub.push(DB.on('tables', v => { S.tables = v || {}; rerender(); }));
-  S.unsub.push(DB.on('canteen', v => { S.canteen = v || {}; if (S.view === 'settings') renderCanteenAdmin(); }));
+  S.unsub.push(DB.on('canteen', v => { S.canteen = v || {}; if (S.view === 'settings') renderCanteenAdmin(); if (S.view === 'canteen') renderView(); }));
+  S.unsub.push(DB.on('khata', v => { S.khata = v || {}; rerender(); }));
   S.unsub.push(DB.onRange('bookings', 'date', addDays(today, -7), '9999-12-31', v => { S.bookings = v || {}; rerender(); }));
-  S.unsub.push(DB.onRange('sessions', 'date', today, today, v => { S.sessions = v || {}; rerender(); if (S.view === 'sales') loadSales(); }));
+  S.unsub.push(DB.onRange('sessions', 'date', today, today, v => { S.sessions = v || {}; rerender(); if (S.view === 'sales') loadSales(); if (S.view === 'canteen') drawCanteenToday(); }));
   renderShell();
 }
 const pendingCount = () => Object.values(S.bookings || {}).filter(b => b.status === 'pending').length;
 function renderShell(){
   const n = pendingCount();
-  const tabs = [['tables','Games'],['bookings','Bookings'],['sales','Sales']]; if (isAdmin()) tabs.push(['cashbook','CashBook'], ['settings','Settings']);
+  const tabs = [['tables','Games'],['canteen','Canteen'],['khata','Khata'],['bookings','Bookings'],['sales','Sales']]; if (isAdmin()) tabs.push(['cashbook','CashBook'], ['settings','Settings']);
   $('#app').innerHTML = `<header class="top"><div class="hrow">${logoImg()}<div class="brand clubName">${esc(S.settings.clubName)}</div>
     <span class="chip">${S.role}</span><div style="flex:1"></div>${themeBtn()}<button class="btn sm ghost" onclick="doLogout()">Logout</button></div>
     <nav class="tabs">${tabs.map(([k, l]) => `<button class="${S.view === k ? 'on' : ''}" onclick="setView('${k}')">${l}${k === 'bookings' ? `<span class="badge" id="pendBadge" ${n ? '' : 'hidden'}>${n}</span>` : ''}</button>`).join('')}</nav>
@@ -368,6 +407,8 @@ function renderView(){
   const el = $('#view'); if (!el) return;
   if (S.view === 'tables') el.innerHTML = viewTables();
   else if (S.view === 'bookings') el.innerHTML = viewBookings();
+  else if (S.view === 'canteen') { el.innerHTML = viewCanteen(); wireCanteenTab(); }
+  else if (S.view === 'khata') el.innerHTML = viewKhata();
   else if (S.view === 'sales') { el.innerHTML = viewSales(); loadSales(); }
   else if (S.view === 'cashbook') { el.innerHTML = viewCashbook(); loadCashbook(); }
   else if (S.view === 'settings') { el.innerHTML = viewSettings(); renderTablesAdmin(); renderCanteenAdmin(); }
@@ -376,7 +417,7 @@ function rerender(){
   document.querySelectorAll('.clubName').forEach(e => e.textContent = S.settings.clubName);
   if (S.mode !== 'pos' || !S.role || !$('#view')) return;
   const b = $('#pendBadge'); if (b) { const n = pendingCount(); b.textContent = n; b.hidden = !n; }
-  if (S.view === 'tables' || S.view === 'bookings') renderView();
+  if (S.view === 'tables' || S.view === 'bookings' || S.view === 'khata') renderView();
   else if (S.view === 'settings') renderTablesAdmin();
 }
 
@@ -424,7 +465,8 @@ function chargeSegs(l, now){
   ps.forEach(p => { segs = segs.flatMap(([s, e]) => { if (p.b <= s || p.a >= e) return [[s, e]]; const r = []; if (p.a > s) r.push([s, p.a]); if (p.b < e) r.push([p.b, e]); return r; }); });
   return segs;
 }
-const canteenList = () => Object.entries(S.canteen || {}).map(([id, c]) => ({id, ...c})).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+const canteenList = () => Object.entries(S.canteen || {}).map(([id, c]) => ({id, ...c})).sort((a, b) => { const ca = (a.cat || 'Other'), cb = (b.cat || 'Other'), ia = DEF_CCATS.indexOf(ca), ib = DEF_CCATS.indexOf(cb);
+  return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || ca.localeCompare(cb) || String(a.name).localeCompare(String(b.name)); });
 function liveOf(t){
   if (!t) return null;
   let l = t.live ? JSON.parse(JSON.stringify(t.live)) : null;
@@ -466,10 +508,11 @@ function viewTables(){
   const groups = CATS.map(c => ({c, list:list.filter(t => catOf(t) === c)})).filter(g => g.list.length);
   return `<div class="stats">
     <div class="stat"><span>In use</span><b>${run} / ${list.length}</b></div>
-    <div class="stat"><span>Today's sales</span><b>${money(ses.reduce((a, s) => a + recOf(s), 0))}</b></div>
-    <div class="stat"><span>Bills today</span><b>${ses.length}</b></div>
+    <div class="stat"><span>${CATS[0].emoji} Games sale today</span><b>${money(ses.reduce((a, s) => a + sv(s).g, 0))}</b></div>
+    <div class="stat"><span>🥤 Canteen sale today</span><b>${money(ses.reduce((a, s) => a + sv(s).c, 0))}</b></div>
+    <div class="stat"><span>📒 Khata pending</span><b>${money(khataOpen().reduce((a, k) => a + kBal(k), 0))}</b></div>
     <div class="stat"><span>Pending bookings</span><b>${pendingCount()}</b></div></div>
-    <div class="toolbar"><div style="flex:1"></div><button class="btn sm" onclick="canteenModal()">+ Canteen sale (counter)</button></div>
+    <div class="toolbar"><div style="flex:1"></div><button class="btn sm" onclick="setView('canteen')">🥤 Canteen counter sale</button></div>
     ${groups.map(g => `<div class="cathead"><span class="cico">${g.c.ico}</span>${esc(g.c.k)}<small>${g.list.filter(t => liveOf(t)).length} / ${g.list.length} in use</small></div>
     <div class="grid">${g.list.map(tCard).join('')}</div>`).join('')}`;
 }
@@ -484,7 +527,7 @@ function tCard(t){
     const tt = totals(t, l, now), fno = l.frames.length + (l.frameStart ? 1 : 0);
     const big = st === 'off' ? 'OFF' : fmtDur(curFrameMs(l, now));
     felt = `<div class="timer">${big}</div><div class="bill">${money(tt.total)}</div>
-      <div class="meta">${st === 'paused' ? '⏸ Paused · ' : st === 'billing' ? 'Timer stopped · ' : ''}${st === 'off' ? 'Waiting for next ' + W.toLowerCase() : W + ' ' + fno}${l.customer ? ' · ' + esc(l.customer) : ''}</div>`;
+      <div class="meta">${st === 'paused' ? '⏸ Paused · ' : st === 'billing' ? 'Timer stopped · ' : ''}${st === 'off' ? 'Waiting for next ' + W.toLowerCase() : W + ' ' + fno}${l.customer ? ' · ' + esc(l.customer) : ''}${l.manualStart ? ' · ✎ from ' + fmtTime(l.start) : ''}</div>`;
     const by = {}; l.frames.forEach(f => { const k = f.name || '—'; by[k] = (by[k] || 0) + (+f.amount || 0); });
     if (l.booking) by['📅 ' + l.booking.name + (l.booking.advance ? ' · adv ' + money(l.booking.advance) : '')] = null;
     chips = Object.keys(by).length || tt.canteen ? `<div class="chips">${Object.entries(by).map(([k, v]) => `<span>${esc(k)}${v == null ? '' : ' ' + money(v)}</span>`).join('')}${tt.canteen ? `<span>🥤 ${money(tt.canteen)}</span>` : ''}</div>` : '';
@@ -513,13 +556,21 @@ function startTable(id){
   openModal(`<h3>Start ${esc(t.name)}</h3>
     ${bks.length ? `<label>Online booking<select id="m_bk"><option value="">No booking (walk-in)</option>${bks.map(b => `<option value="${b.id}" ${pre && pre.id === b.id ? 'selected' : ''}>${esc(b.name)} · ${hm12(b.time)} · ${esc(b.table)}${b.advance ? ' · Advance ' + money(b.advance.amount) : ''}</option>`).join('')}</select></label>` : ''}
     <label>Customer name (optional)<input id="m_cust" placeholder="e.g. Ali" maxlength="30" value="${pre ? esc(pre.name) : ''}" autofocus></label>
+    <label>Start time<input type="time" id="m_time" value="${hmOf(DB.now())}"></label>
+    <p class="mute sm" style="margin:-6px 0 12px">Change only if the game started earlier (e.g. you were on a break).${isAdmin() ? '' : ' Max 3 hours back.'}</p>
     <div class="mact"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="m_go">Start timer</button></div>`);
+  const hm0 = $('#m_time').value;
   if ($('#m_bk')) $('#m_bk').onchange = () => { const b = S.bookings[$('#m_bk').value]; if (b) $('#m_cust').value = b.name; };
-  $('#m_go').onclick = async () => { const btn = $('#m_go'); btn.disabled = true; const now = DB.now();
+  $('#m_go').onclick = async () => { const btn = $('#m_go'); const now = DB.now();
     const bid = $('#m_bk') ? $('#m_bk').value : '', b = bid ? S.bookings[bid] : null;
-    const lv = {start:now, frameStart:now, pausedMs:0, customer:$('#m_cust').value.trim(), by:S.role};
+    let st = now; const hv = $('#m_time').value;
+    if (hv && hv !== hm0) { st = tsFromHM(hv, now); if (now - st < 60000) st = now;
+      else if (now - st > backLimit()) return toast(isAdmin() ? 'Start time is too far back' : 'Staff can go back max 3 hours. Ask admin.', 1); }
+    btn.disabled = true;
+    const lv = {start:st, frameStart:st, pausedMs:0, customer:$('#m_cust').value.trim(), by:S.role};
+    if (st !== now) lv.manualStart = true;
     if (b) lv.booking = {id:bid, name:b.name, advance:b.advance ? +b.advance.amount || 0 : 0};
-    try { await saveLive(id, lv); closeModal(); toast(t.name + ' started'); }
+    try { await saveLive(id, lv); closeModal(); toast(t.name + ' started' + (st !== now ? ' at ' + fmtTime(st) : '')); }
     catch(e) { toast(e.message, 1); btn.disabled = false; } };
 }
 function pauseTable(id){ const l = liveOf(S.tables[id]); if (!l || l.pausedAt || !l.frameStart || l.stopAt) return; l.pausedAt = DB.now(); act(() => saveLive(id, l)); }
@@ -557,7 +608,8 @@ function wirePay(getTotal, px){
   q('cash').oninput = upd; q('onl').oninput = upd;
   q('allc').onclick = reset; q('allo').onclick = () => { q('onl').value = getTotal(); q('cash').value = 0; upd(); };
   reset();
-  return {upd, reset, get(multi){ const T = getTotal(), cash = +q('cash').value || 0, online = +q('onl').value || 0, received = cash + online;
+  const zero = () => { q('cash').value = 0; q('onl').value = 0; upd(); };
+  return {upd, reset, zero, get(multi){ const T = getTotal(), cash = +q('cash').value || 0, online = +q('onl').value || 0, received = cash + online;
     if (cash < 0 || online < 0) throw new Error('Amount cannot be negative');
     if (received > T) throw new Error('Received is more than the bill');
     if (!multi && !isAdmin() && T > 0 && received === 0) throw new Error('Only admin can give a full discount');
@@ -577,7 +629,7 @@ function brkTable(tt, l, W){
   l.items.forEach(i => add(i.player, 'c', (+i.price || 0) * (+i.qty || 1)));
   const rows = Object.entries(by); if (!rows.length) return '';
   return `<div class="scroll" style="margin-bottom:12px"><table class="list"><thead><tr><th>Name</th><th class="num">Game</th><th class="num">Canteen</th><th class="num">Total</th></tr></thead><tbody>
-    ${rows.map(([n, x]) => `<tr><td>${esc(n)}${x.f ? `<div class="mute sm">${x.f} ${w}${x.f > 1 ? (w === 'match' ? 'es' : 's') : ''} · ${x.m} min${x.p ? ` (${x.p === x.m ? 'peak' : x.p + ' peak'})` : ''}</div>` : ''}</td><td class="num">${money(x.g)}</td><td class="num">${money(x.c)}</td><td class="num"><b>${money(x.g + x.c)}</b></td></tr>`).join('')}
+    ${rows.map(([n, x]) => `<tr><td>${esc(n)}${x.f ? `<div class="mute sm">${x.f} ${w}${x.f > 1 ? (w === 'match' ? 'es' : 's') : ''} · ${x.m} min${tt.special != null ? ' (special rate)' : x.p ? ` (${x.p === x.m ? 'peak' : x.p + ' peak'})` : ''}</div>` : ''}</td><td class="num">${money(x.g)}</td><td class="num">${money(x.c)}</td><td class="num"><b>${money(x.g + x.c)}</b></td></tr>`).join('')}
     ${tt.round ? `<tr><td class="mute">Rounding</td><td class="num">${money(tt.round)}</td><td></td><td class="num">${money(tt.round)}</td></tr>` : ''}
     </tbody></table></div>
     ${l.items.length ? `<div class="mute sm" style="margin:-4px 0 12px">Canteen: ${l.items.map(i => `${i.qty}× ${esc(i.name)}`).join(', ')}</div>` : ''}`;
@@ -588,78 +640,239 @@ async function stopTable(id){
   billModal(id);
 }
 function billModal(id){
-  const t = S.tables[id], l = liveOf(t); if (!l || !l.stopAt) return;
+  const t = S.tables[id], l0 = liveOf(t); if (!l0 || !l0.stopAt) return;
+  const l = l0, stop0 = l.stopAt;   /* stop0 = jab Stop dabaya; manual end is se peeche hi ho sakta hai */
   const needName = !!l.frameStart && minsOf(curFrameMs(l, l.stopAt)) > 0;
   const lastDef = l.frames.length ? l.frames[l.frames.length - 1].name : (l.customer || '');
-  const W = wordOf(t), hasCant = l.items.length > 0;
+  const W = wordOf(t), hasCant = l.items.length > 0, hr = isHr(t);
+  const kNames = [...new Set(Object.values(S.khata || {}).map(k => k.name).filter(Boolean))];
   openModal(`<h3>Bill — ${esc(t.name)}</h3>
-    <div class="rows" style="margin-bottom:12px"><div><span>Time</span><b>${fmtTime(l.start)} – ${fmtTime(l.stopAt)}</b></div><div><span>Rate</span><b>${rateTxt(t)}</b></div></div>
+    <div class="rows" style="margin-bottom:12px"><div><span>Time</span><b>${fmtTime(l.start)}${l.manualStart ? '<span class="tag">manual</span>' : ''} – <input type="time" id="bl_end" class="inl" value="${hmOf(l.stopAt)}" title="Change end time"></b></div><div><span>Rate</span><b>${rateTxt(t)}</b></div></div>
+    <p class="mute sm" style="margin:-8px 0 12px">End time can be changed if the game finished earlier.${isAdmin() ? '' : ' Max 3 hours back.'}</p>
     ${needName ? `<label>Last ${W.toLowerCase()} paid by<input id="bl_last" list="bl_names" value="${esc(lastDef)}" maxlength="30">${namesDatalist('bl_names', l)}</label>` : ''}
+    ${isAdmin() ? `<label>Special rate ${hr ? '/ hour' : '/ min'} (${CURRENCY}, optional)<input id="bl_sp" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Normal: ${esc(rateTxt(t))}"></label>` : ''}
     <div id="bl_brk"></div>
     ${l.booking && l.booking.advance ? `<div class="rows" style="margin-bottom:6px"><div><span>Total bill</span><b id="bl_tot"></b></div><div><span>Advance paid (${esc(l.booking.name)})</span><b>− ${money(l.booking.advance)}</b></div></div>
       <div class="total"><span>To pay</span><b id="bl_due"></b></div>` : `<div class="total"><span>Total bill</span><b id="bl_tot"></b></div>`}
     ${hasCant ? payBlock('pg', catOf(t).emoji + ' Game payment') + payBlock('pc', '🥤 Canteen payment') : payBlock('pg')}
+    <div id="bl_khbox" class="paybox" hidden><h5><span>📒 Pay later (Khata)</span></h5>
+      <div class="row2"><label>Customer name*<input id="kh_name" list="kh_names" maxlength="30"><datalist id="kh_names">${kNames.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>
+      <label>Phone (optional)<input id="kh_phone" inputmode="tel" maxlength="15" placeholder="03xx xxxxxxx"></label></div>
+      <p class="mute sm" style="margin:-4px 0 12px">Amount entered above as received is taken now. The rest goes to this customer's khata and the ${hr ? 'station' : 'table'} becomes free.</p>
+      <button class="btn gold full" id="kh_go" style="margin-bottom:12px">Save to Khata &amp; free ${hr ? 'station' : 'table'}</button></div>
     <div class="mact">${isAdmin() ? `<button class="btn ghost sm" id="bl_void">Void (no charge)</button>` : ''}
-      <button class="btn" id="bl_back">Back (resume)</button><button class="btn primary" id="bl_pay">Payment received</button></div>`, true);
+      <button class="btn" id="bl_back">Back (resume)</button><button class="btn" id="bl_kh">📒 Pay later</button><button class="btn primary" id="bl_pay">Payment received</button></div>`, true);
   const adv = l.booking ? +l.booking.advance || 0 : 0;
-  const calc = () => totals(t, l, l.stopAt, needName ? $('#bl_last').value.trim() : '');
+  const spPpm = () => { const e = $('#bl_sp'); if (!e || e.value === '') return null; return Math.max(0, +e.value || 0) / (hr ? 60 : 1); };
+  /* special rate ho to har frame/match ka amount usi rate se */
+  const calc = () => { const tt = totals(t, l, l.stopAt, needName ? $('#bl_last').value.trim() : ''), sp = spPpm();
+    if (sp == null) return tt;
+    tt.frames = tt.frames.map(f => ({...f, amount:Math.round((+f.mins || 0) * sp)}));
+    tt.game = tt.frames.reduce((a, f) => a + f.amount, 0); tt.gameR = roundBill(tt.game); tt.round = tt.gameR - tt.game; tt.total = tt.gameR + tt.canteen; tt.special = sp; return tt; };
   const due = () => Math.max(0, calc().total - adv);
-  const draw = () => { const tt = calc(); $('#bl_brk').innerHTML = brkTable(tt, l, W); $('#bl_tot').textContent = money(tt.total); if ($('#bl_due')) $('#bl_due').textContent = money(due()); };
-  draw();
-  /* advance pehle game se minus hota hai, bacha hua canteen se */
   const gDue = () => { const tt = calc(); return Math.max(0, tt.gameR - adv); };
   const cDue = () => { const tt = calc(); return Math.max(0, tt.canteen - Math.max(0, adv - tt.gameR)); };
+  const draw = () => { const tt = calc(); $('#bl_brk').innerHTML = brkTable(tt, l, W); $('#bl_tot').textContent = money(tt.total); if ($('#bl_due')) $('#bl_due').textContent = money(due()); };
+  draw();
   const pg = wirePay(hasCant ? gDue : due, 'pg'), pc = hasCant ? wirePay(cDue, 'pc') : null;
+  let khMode = false;
+  const refresh = () => { draw(); if (khMode) { pg.zero(); if (pc) pc.zero(); } else { pg.reset(); if (pc) pc.reset(); } };
   const pay = {get(){ const g = pg.get(!!pc), c = pc ? pc.get(true) : null, m = mergePay(g, c);
     if (pc && !isAdmin() && due() > 0 && m.received === 0) throw new Error('Only admin can give a full discount'); return m; }};
   if (needName) $('#bl_last').oninput = draw;
+  if ($('#bl_sp')) $('#bl_sp').oninput = refresh;
+  $('#bl_end').onchange = () => { const v = $('#bl_end').value; if (!v) return;
+    const ts = tsFromHM(v, stop0), last = Math.max(l.start, l.frameStart || 0, ...l.frames.map(f => +f.to || 0), ...l.pauses.map(p => +p.a || 0));
+    let err = '';
+    if (ts > stop0) err = 'End time cannot be after Stop was pressed';
+    else if (ts <= last) err = 'End time must be after ' + fmtTime(last);
+    else if (stop0 - ts > backLimit()) err = 'Staff can go back max 3 hours. Ask admin.';
+    if (err) { $('#bl_end').value = hmOf(l.stopAt); return toast(err, 1); }
+    l.stopAt = ts; l.manualEnd = ts !== stop0; refresh(); };
+  const record = (p, extra) => { const tt = calc(), o = {tableId:id, table:t.name, type:catOf(t).k, unit:t.unit || 'min', customer:l.customer || '', start:l.start, end:l.stopAt, minutes:tt.mins,
+      ppm:ppmOf(t), ppmPeak:ppmPeakOf(t), frames:tt.frames.map(({cur, ...f}) => f), items:l.items, game:tt.gameR, canteen:tt.canteen, bill:tt.total, advance:adv, due:Math.max(0, tt.total - adv),
+      bookingId:l.booking ? l.booking.id : '', ...p, amount:p.received, by:S.role, date:bizDate(l.start), ...(extra || {})};
+    if (tt.special != null) o.specialRate = tt.special;
+    if (l.manualStart) o.manualStart = true; if (l.manualEnd) o.manualEnd = true;
+    return o; };
+  const finish = async (rec, extraUp, msg) => { const key = DB.key(), up = {...(extraUp ? extraUp(key) : {})}; up['sessions/' + key] = rec;
+    if (l.booking && S.bookings[l.booking.id]) up[`bookings/${l.booking.id}/usedIn`] = key;
+    await DB.update('', up); await saveLive(id, null); closeModal(); toast(msg); };
   $('#bl_back').onclick = async () => { const l2 = liveOf(S.tables[id]);
     if (l2 && l2.stopAt) { const now = DB.now(); if (l2.frameStart && !l2.pausedAt) { l2.pauses.push({a:l2.stopAt, b:now}); l2.pausedMs = (+l2.pausedMs || 0) + now - l2.stopAt; } delete l2.stopAt; await act(() => saveLive(id, l2)); }
     closeModal(); };
   $('#bl_pay').onclick = async () => { let p; try { p = pay.get(); } catch(e) { return toast(e.message, 1); }
-    const btn = $('#bl_pay'); btn.disabled = true; const tt = calc();
-    try {
-      const key = DB.key(), up = {};
-      up['sessions/' + key] = {tableId:id, table:t.name, type:catOf(t).k, unit:t.unit || 'min', customer:l.customer || '', start:l.start, end:l.stopAt, minutes:tt.mins, ppm:ppmOf(t), ppmPeak:ppmPeakOf(t),
-        frames:tt.frames.map(({cur, ...f}) => f), items:l.items, game:tt.gameR, canteen:tt.canteen, bill:tt.total, advance:adv, due:Math.max(0, tt.total - adv),
-        bookingId:l.booking ? l.booking.id : '', ...p, amount:p.received, by:S.role, date:bizDate(l.start)};
-      if (l.booking && S.bookings[l.booking.id]) up[`bookings/${l.booking.id}/usedIn`] = key;
-      await DB.update('', up);
-      await saveLive(id, null); closeModal(); toast('Saved ' + money(p.received));
-    } catch(e) { toast(e.message, 1); btn.disabled = false; } };
+    const btn = $('#bl_pay'); btn.disabled = true;
+    try { await finish(record(p), null, 'Saved ' + money(p.received)); } catch(e) { toast(e.message, 1); btn.disabled = false; } };
+  $('#bl_kh').onclick = () => { khMode = true; $('#bl_khbox').hidden = false; $('#bl_pay').hidden = true; $('#bl_kh').hidden = true;
+    ['pg','pc'].forEach(x => { const e = $('#' + x + '_disc'); if (e) e.parentElement.firstElementChild.textContent = '📒 To khata'; });
+    pg.zero(); if (pc) pc.zero(); const n = $('#kh_name'); n.value = (needName && $('#bl_last').value.trim()) || lastDef || ''; n.focus();
+    $('#bl_khbox').scrollIntoView({block:'nearest'}); };
+  $('#kh_go').onclick = async () => {
+    const name = $('#kh_name').value.trim(), phone = $('#kh_phone').value.trim(); if (!name) return toast('Enter customer name', 1);
+    let g, c; try { g = pg.get(true); c = pc ? pc.get(true) : null; } catch(e) { return toast(e.message, 1); }
+    const m = mergePay(g, c), gK = (pc ? gDue() : due()) - g.received, cK = pc ? cDue() - c.received : 0, K = gK + cK;
+    if (K <= 0) return toast('Nothing left for khata — use Payment received', 1);
+    const btn = $('#kh_go'); btn.disabled = true; const kid = DB.key(), tt = calc();
+    const rec = record({...m, discount:0, gDisc:0, cDisc:0}, {customer:name, khata:K, gKhata:gK, cKhata:cK, khataId:kid});
+    try { await finish(rec, key => ({['khata/' + kid]:{name, phone, table:t.name, cat:catOf(t).k, sessionId:key, date:bizDate(l.start), at:DB.now(), by:S.role,
+        bill:tt.total, paidNow:m.received, amount:K, gDue:gK, cDue:cK, paid:0, gPaid:0, cPaid:0, status:'open'}}), `${name}: ${money(K)} added to khata`); }
+    catch(e) { toast(e.message, 1); btn.disabled = false; } };
   if ($('#bl_void')) $('#bl_void').onclick = async () => { if (confirm('Clear this table without saving a sale?')) { await act(() => saveLive(id, null)); closeModal(); toast('Table cleared'); } };
 }
-function canteenModal(id){
-  const list = canteenList(); if (!list.length) return toast(isAdmin() ? 'Add canteen items in Settings first' : 'No canteen items set up yet', 1);
-  const t = id ? S.tables[id] : null, l = id ? liveOf(t) : null; if (id && !l) return;
-  const cart = {};
-  openModal(`<h3>Canteen${t ? ' — ' + esc(t.name) : ' sale'}</h3>
-    ${l && l.items.length ? `<div class="added"><div class="mute sm">Already added</div>${l.items.map((i, k) => `<div class="citem"><span>${i.qty}× ${esc(i.name)}${i.player ? ` <span class="mute sm">· ${esc(i.player)}</span>` : ''}</span><span>${money(i.price * i.qty)} <button class="btn sm ghost" onclick="rmItem('${id}',${k})">✕</button></span></div>`).join('')}</div>` : ''}
-    <div class="clist">${list.map(c => `<div class="citem"><span>${esc(c.name)} <span class="mute sm">${money(c.price)}</span></span><span class="qty"><button class="btn sm" data-d="-1" data-c="${c.id}">−</button><b id="q_${c.id}">0</b><button class="btn sm" data-d="1" data-c="${c.id}">+</button></span></div>`).join('')}</div>
-    ${t ? `<label style="margin-top:12px">Player name (optional)<input id="c_player" list="c_names" maxlength="30">${namesDatalist('c_names', l)}</label>` : ''}
-    <div class="total"><span>Total</span><b id="c_tot">${money(0)}</b></div>
-    ${t ? '' : payBlock()}
-    <div class="mact"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="c_go">${t ? 'Add to table' : 'Payment received'}</button></div>`);
+/* ---------------- canteen (tiles POS) ---------------- */
+const CEMO = ['🥤','🧃','💧','🥛','🧋','☕','🍵','🍋','🍟','🍪','🍫','🍬','🍿','🥜','🥪','🍔','🌯','🍕','🍗','🥟','🍜','🍩','🍰','🍦','🍎','🚬','🧊','🍽️'];
+const DEF_CCATS = ['Drinks','Tea & Coffee','Snacks','Food','Other'];
+const ccatOf = c => (c && c.cat) || 'Other';
+const hueOf = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 17);
+const cposHTML = px => `<div class="cfil" id="${px}_fil"></div><input id="${px}_q" class="csearch" placeholder="🔍 Search item…" autocomplete="off"><div class="ctiles" id="${px}_tiles"></div>`;
+const cartHTML = px => `<div id="${px}_cart"></div><div class="total"><span>Total</span><b id="${px}_tot">${money(0)}</b></div>`;
+/* tiles + cart ko jorna. cart = {itemId: qty} (bahar se diya jata hai taake re-render par na mitay) */
+function wireCPOS(px, cart, onChange){
+  const list = canteenList(), st = {cat:'All', q:''};
+  const cats = ['All', ...DEF_CCATS.filter(c => list.some(i => ccatOf(i) === c)), ...[...new Set(list.map(ccatOf))].filter(c => !DEF_CCATS.includes(c))];
+  Object.keys(cart).forEach(k => { if (!list.some(i => i.id === k)) delete cart[k]; });
   const total = () => list.reduce((a, c) => a + (cart[c.id] || 0) * (+c.price || 0), 0);
-  const pay = t ? null : wirePay(total);
-  document.querySelectorAll('.clist [data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c; cart[k] = Math.max(0, (cart[k] || 0) + +b.dataset.d);
-    $('#q_' + k).textContent = cart[k]; $('#c_tot').textContent = money(total()); if (pay) pay.reset(); });
-  $('#c_go').onclick = async () => {
-    const sel = list.filter(c => cart[c.id]).map(c => ({name:c.name, price:+c.price || 0, qty:cart[c.id]}));
-    if (!sel.length) return toast('Select at least one item', 1);
-    if (t) {
-      const l2 = liveOf(S.tables[id]); if (!l2) return closeModal(); const pl = $('#c_player').value.trim();
-      sel.forEach(s => { if (pl) s.player = pl; l2.items.push(s); });
-      try { await saveLive(id, l2); closeModal(); toast('Added ' + money(total())); } catch(e) { toast(e.message, 1); }
-    } else {
-      let p; try { p = pay.get(); } catch(e) { return toast(e.message, 1); }
-      const now = DB.now();
-      try { await DB.push('sessions', {tableId:'', table:'Canteen', type:'Canteen', customer:'', start:now, end:now, minutes:0, items:sel, game:0, canteen:total(), bill:total(),
-          ...mergePay(null, p), amount:p.received, by:S.role, date:bizDate(now)}); closeModal(); toast('Saved ' + money(p.received)); } catch(e) { toast(e.message, 1); }
-    }
-  };
+  const count = () => Object.values(cart).reduce((a, n) => a + n, 0);
+  const drawT = () => { const q = st.q.toLowerCase(), L = list.filter(c => (st.cat === 'All' || ccatOf(c) === st.cat) && (!q || String(c.name).toLowerCase().includes(q)));
+    $('#' + px + '_tiles').innerHTML = L.length ? L.map(c => `<button type="button" class="ctile ${cart[c.id] ? 'sel' : ''}" data-c="${c.id}" style="--h:${hueOf(ccatOf(c))}">
+      ${cart[c.id] ? `<span class="qb">${cart[c.id]}</span>` : ''}<span class="em">${esc(c.emoji || '🍽️')}</span><span class="nm">${esc(c.name)}</span><span class="pr">${money(c.price)}</span></button>`).join('')
+      : `<div class="cempty" style="grid-column:1/-1">No items found</div>`; };
+  const drawC = () => { const L = list.filter(c => cart[c.id]);
+    $('#' + px + '_cart').innerHTML = L.length ? L.map(c => `<div class="cline"><span class="n">${esc(c.emoji || '')} ${esc(c.name)}<small>${money(c.price)} × ${cart[c.id]} = ${money(c.price * cart[c.id])}</small></span>
+      <span class="qty"><button type="button" class="btn sm" data-d="-1" data-c="${c.id}">−</button><b>${cart[c.id]}</b><button type="button" class="btn sm" data-d="1" data-c="${c.id}">+</button></span></div>`).join('')
+      : `<div class="cempty">Tap items to add</div>`;
+    $('#' + px + '_tot').textContent = money(total()); };
+  const all = () => { drawT(); drawC(); if (onChange) onChange(); };
+  $('#' + px + '_fil').innerHTML = cats.length > 2 ? cats.map(c => `<button type="button" data-k="${esc(c)}" class="${c === st.cat ? 'on' : ''}">${esc(c)}</button>`).join('') : '';
+  $('#' + px + '_fil').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; st.cat = b.dataset.k;
+    document.querySelectorAll('#' + px + '_fil button').forEach(x => x.classList.toggle('on', x === b)); drawT(); };
+  $('#' + px + '_q').oninput = e => { st.q = e.target.value.trim(); drawT(); };
+  $('#' + px + '_tiles').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cart[b.dataset.c] = (cart[b.dataset.c] || 0) + 1; all(); };
+  $('#' + px + '_cart').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const k = b.dataset.c; cart[k] = Math.max(0, (cart[k] || 0) + +b.dataset.d); if (!cart[k]) delete cart[k]; all(); };
+  all();
+  return {total, count, sel:() => list.filter(c => cart[c.id]).map(c => ({name:c.name, price:+c.price || 0, qty:cart[c.id]})), clear(){ Object.keys(cart).forEach(k => delete cart[k]); all(); }};
+}
+/* table par canteen add karna (modal). Bina id ke → Canteen tab */
+function canteenModal(id){
+  if (!id) return setView('canteen');
+  const list = canteenList(); if (!list.length) return toast(isAdmin() ? 'Add canteen items in Settings first' : 'No canteen items set up yet', 1);
+  const t = S.tables[id], l = liveOf(t); if (!l) return;
+  const cart = {};
+  const o = openModal(`<h3>Canteen — ${esc(t.name)}</h3>
+    <div class="cpos"><div>${cposHTML('cm')}</div>
+    <div class="ccart">
+      ${l.items.length ? `<div class="added"><div class="mute sm">Already added</div>${l.items.map((i, k) => `<div class="citem"><span>${i.qty}× ${esc(i.name)}${i.player ? ` <span class="mute sm">· ${esc(i.player)}</span>` : ''}</span><span>${money(i.price * i.qty)} <button class="btn sm ghost" onclick="rmItem('${id}',${k})">✕</button></span></div>`).join('')}</div>` : ''}
+      <h4 style="margin-bottom:4px">New items</h4>${cartHTML('cm')}
+      <label>Player name (optional)<input id="c_player" list="c_names" maxlength="30">${namesDatalist('c_names', l)}</label>
+      <div class="mact"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="c_go">Add to ${isHr(t) ? 'station' : 'table'}</button></div></div></div>`);
+  o.querySelector('.modal').classList.add('wide');
+  const pos = wireCPOS('cm', cart);
+  $('#c_go').onclick = async () => { const sel = pos.sel(); if (!sel.length) return toast('Select at least one item', 1);
+    const l2 = liveOf(S.tables[id]); if (!l2) return closeModal(); const pl = $('#c_player').value.trim();
+    sel.forEach(s => { if (pl) s.player = pl; l2.items.push(s); });
+    try { await saveLive(id, l2); closeModal(); toast('Added ' + money(pos.total())); } catch(e) { toast(e.message, 1); } };
 }
 async function rmItem(id, k){ const l = liveOf(S.tables[id]); if (!l) return; l.items.splice(k, 1); try { await saveLive(id, l); canteenModal(id); } catch(e) { toast(e.message, 1); } }
+function viewCanteen(){
+  if (!canteenList().length) return `<div class="empty">No canteen items yet.${isAdmin() ? ' Add items from <b>Settings → Canteen items</b>.' : ''}</div>`;
+  return `<div id="cToday"></div>
+    <div class="cpos"><div class="card">${cposHTML('cp')}</div>
+    <div class="card ccart" id="cpCart"><div class="cardhead"><h4>🥤 Counter sale</h4><button class="btn sm ghost" id="cp_clear">Clear</button></div>${cartHTML('cp')}
+      ${payBlock('cpp')}<button class="btn primary full" id="cp_go">Payment received</button></div></div>
+    <div class="cbar" id="cp_bar" onclick="document.getElementById('cpCart').scrollIntoView({behavior:'smooth'})"><span id="cp_barn">0 items</span><span id="cp_bart">${money(0)} →</span></div>
+    <div class="card scroll" id="cList"></div>`;
+}
+function wireCanteenTab(){
+  if (!$('#cp_tiles')) return;
+  let pay = null, pos = null;
+  pos = wireCPOS('cp', S.ccart, () => { if (pay) pay.reset(); const n = pos ? pos.count() : 0;
+    if ($('#cp_barn')) { $('#cp_barn').textContent = n + ' item' + (n === 1 ? '' : 's'); $('#cp_bart').textContent = money(pos ? pos.total() : 0) + ' →'; $('#cp_bar').style.visibility = n ? 'visible' : 'hidden'; } });
+  pay = wirePay(() => pos.total(), 'cpp'); pay.reset();
+  const n0 = pos.count(); $('#cp_barn').textContent = n0 + ' item' + (n0 === 1 ? '' : 's'); $('#cp_bart').textContent = money(pos.total()) + ' →'; $('#cp_bar').style.visibility = n0 ? 'visible' : 'hidden';
+  $('#cp_clear').onclick = () => pos.clear();
+  $('#cp_go').onclick = async () => { const sel = pos.sel(); if (!sel.length) return toast('Select at least one item', 1);
+    let p; try { p = pay.get(); } catch(e) { return toast(e.message, 1); }
+    const btn = $('#cp_go'); btn.disabled = true; const now = DB.now(), tot = pos.total();
+    try { await DB.push('sessions', {tableId:'', table:'Canteen', type:'Canteen', customer:'', start:now, end:now, minutes:0, items:sel, game:0, canteen:tot, bill:tot,
+        ...mergePay(null, p), amount:p.received, by:S.role, date:bizDate(now)}); pos.clear(); toast('Saved ' + money(p.received)); }
+    catch(e) { toast(e.message, 1); } btn.disabled = false; };
+  drawCanteenToday();
+}
+function drawCanteenToday(){
+  const a = $('#cToday'), b = $('#cList'); if (!a || !b) return;
+  const rows = Object.values(S.sessions || {}), X = rows.map(r => ({r, x:sv(r)})), sum = k => X.reduce((s, o) => s + o.x[k], 0);
+  const L = rows.filter(r => itemsOf(r).length).sort((p, q) => q.end - p.end), qty = L.reduce((s, r) => s + itemsOf(r).reduce((x, i) => x + (+i.qty || 1), 0), 0);
+  a.innerHTML = `<div class="stats"><div class="stat"><span>🥤 Canteen sale today</span><b>${money(sum('c'))}</b></div>
+    <div class="stat"><span>Cash</span><b>${money(sum('cc'))}</b></div><div class="stat"><span>Online</span><b>${money(sum('co'))}</b></div>
+    <div class="stat"><span>Items sold</span><b>${qty}</b></div><div class="stat"><span>${CATS[0].emoji} Games sale today</span><b>${money(sum('g'))}</b></div></div>`;
+  b.innerHTML = `<h4>Today's canteen entries</h4>${L.length ? `<table class="list"><thead><tr><th>Time</th><th>Where</th><th>Items</th><th class="num">Amount</th></tr></thead><tbody>
+    ${L.map(r => `<tr><td>${fmtTime(r.end)}</td><td>${r.tableId ? esc(r.table) : 'Counter'}</td><td>${esc(itemsOf(r).map(i => `${i.qty}× ${i.name}`).join(', '))}</td><td class="num">${money(r.canteen)}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty" style="padding:16px">No canteen sales yet today.</div>`}`;
+}
+
+/* ---------------- khata (customer credit) ----------------
+   khata/{id} = {name, phone, table, cat, sessionId, date, at, by, amount, gDue, cDue, paid, gPaid, cPaid, status:'open'|'paid'|'writeoff', payments:{}} */
+const kBal = k => Math.max(0, (+k.amount || 0) - (+k.paid || 0) - (+k.writtenOff || 0));
+const khataOpen = () => Object.entries(S.khata || {}).map(([id, k]) => ({id, ...k})).filter(k => k.status === 'open' && kBal(k) > 0);
+const kKey = k => String(k.name || '').trim().toLowerCase() + '|' + String(k.phone || '').replace(/\D/g, '');
+function viewKhata(){
+  S.ktab = S.ktab || 'open'; const q = (S.kq || '').toLowerCase();
+  const all = Object.entries(S.khata || {}).map(([id, k]) => ({id, ...k}));
+  const match = k => !q || String(k.name).toLowerCase().includes(q) || String(k.phone || '').includes(q);
+  const open = khataOpen(), grp = {};
+  open.filter(match).forEach(k => { const g = grp[kKey(k)] = grp[kKey(k)] || {name:k.name, phone:k.phone, list:[]}; if (k.phone) g.phone = k.phone; g.list.push(k); });
+  const G = Object.values(grp).map(g => ({...g, bal:g.list.reduce((a, k) => a + kBal(k), 0)})).sort((a, b) => b.bal - a.bal);
+  const head = `<div class="stats"><div class="stat"><span>📒 Total pending</span><b>${money(open.reduce((a, k) => a + kBal(k), 0))}</b></div>
+    <div class="stat"><span>Customers</span><b>${new Set(open.map(kKey)).size}</b></div><div class="stat"><span>Open bills</span><b>${open.length}</b></div></div>
+    <div class="toolbar"><div class="seg">${[['open','Pending'],['done','Settled']].map(([k, l]) => `<button class="${S.ktab === k ? 'on' : ''}" onclick="S.ktab='${k}';renderView()">${l}</button>`).join('')}</div>
+    <input id="k_q" placeholder="Search name / phone" value="${esc(S.kq || '')}" oninput="S.kq=this.value;clearTimeout(window._kq);window._kq=setTimeout(()=>{renderView();const e=$('#k_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},350)"></div>`;
+  if (S.ktab === 'done') {
+    const D = all.filter(k => k.status !== 'open' || kBal(k) <= 0).filter(match).sort((a, b) => (b.closedAt || b.at || 0) - (a.closedAt || a.at || 0)).slice(0, 100);
+    return head + (D.length ? `<div class="card scroll"><table class="list"><thead><tr><th>Date</th><th>Customer</th><th>Game</th><th class="num">Khata</th><th class="num">Paid</th><th class="num">Written off</th><th>Status</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>
+      ${D.map(k => `<tr><td>${prettyDate(k.date)}</td><td>${esc(k.name)}${k.phone ? `<div class="mute sm">${esc(k.phone)}</div>` : ''}</td><td>${esc(k.table)}</td><td class="num">${money(k.amount)}</td><td class="num">${money(k.paid)}</td>
+        <td class="num">${k.writtenOff ? money(k.writtenOff) : '—'}</td><td>${k.status === 'writeoff' ? 'Written off' : 'Paid'}</td>${isAdmin() ? `<td><button class="btn sm ghost" onclick="delKhata('${k.id}')">✕</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+      : `<div class="empty">No settled khata yet.</div>`);
+  }
+  if (!G.length) return head + `<div class="empty">${q ? 'No match.' : 'No pending khata. Use “📒 Pay later” on a bill to add one.'}</div>`;
+  return head + `<div class="grid">${G.map(g => `<div class="card kcard"><div class="khead"><div><div class="tname">${esc(g.name)}</div>
+      ${g.phone ? `<a class="mute sm" href="${waLink(g.phone, `Assalam o Alaikum ${g.name}, ${S.settings.clubName} mein aap ka ${money(g.bal)} baqi hai. Shukriya!`)}" target="_blank" rel="noopener">💬 ${esc(g.phone)}</a>` : '<span class="mute sm">No phone</span>'}</div>
+      <div style="text-align:right"><div class="mute sm">Balance</div><div class="kbal">${money(g.bal)}</div></div></div>
+      ${g.list.sort((a, b) => (a.at || 0) - (b.at || 0)).map(k => `<div class="cline"><span class="n">${esc(k.table)} · ${prettyDate(k.date)}<small>Khata ${money(k.amount)}${+k.paid ? ' · paid ' + money(k.paid) : ''}${k.by ? ' · by ' + esc(k.by) : ''}</small></span>
+        <b>${money(kBal(k))}</b><button class="btn sm primary" onclick="khataPayModal('${k.id}')">Receive</button>${isAdmin() ? `<button class="btn sm ghost" title="Write off" onclick="khataWriteOff('${k.id}')">✕</button>` : ''}</div>`).join('')}
+    </div>`).join('')}</div>`;
+}
+function khataPayModal(kid){
+  const k = (S.khata || {})[kid]; if (!k) return; const bal = kBal(k);
+  const gRem = Math.max(0, (+k.gDue || 0) - (+k.gPaid || 0)), cRem = Math.max(0, bal - gRem);
+  openModal(`<h3>Receive khata — ${esc(k.name)}</h3>
+    <div class="rows" style="margin-bottom:12px"><div><span>${esc(k.table)} · ${prettyDate(k.date)}</span><b>${money(k.amount)}</b></div>${+k.paid ? `<div><span>Already paid</span><b>${money(k.paid)}</b></div>` : ''}
+      ${cRem ? `<div><span>Game part</span><b>${money(gRem)}</b></div><div><span>Canteen part</span><b>${money(cRem)}</b></div>` : ''}</div>
+    <div class="total"><span>Balance</span><b>${money(bal)}</b></div>
+    ${payBlock('kp')}<p class="mute sm" style="margin:-6px 0 12px">Less than the balance? The rest stays in khata.</p>
+    <div class="mact"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="kp_go">Payment received</button></div>`);
+  const pay = wirePay(() => bal, 'kp'); $('#kp_disc').parentElement.firstElementChild.textContent = 'Remaining in khata';
+  $('#kp_go').onclick = async () => { let p; try { p = pay.get(true); } catch(e) { return toast(e.message, 1); }
+    if (p.received <= 0) return toast('Enter amount received', 1);
+    const btn = $('#kp_go'); btn.disabled = true;
+    const k2 = (S.khata || {})[kid] || k, amt = p.received, gR = Math.max(0, (+k2.gDue || 0) - (+k2.gPaid || 0));
+    /* pehle game ka hissa, phir canteen */
+    const gPart = Math.min(amt, gR), cPart = amt - gPart, gCash = Math.min(p.cash, gPart), gOnline = gPart - gCash, cCash = p.cash - gCash, cOnline = p.online - gOnline;
+    const now = DB.now(), paid = (+k2.paid || 0) + amt, done = (+k2.amount || 0) - paid - (+k2.writtenOff || 0) <= 0, pid = DB.key(), sid = DB.key();
+    const up = {[`khata/${kid}/paid`]:paid, [`khata/${kid}/gPaid`]:(+k2.gPaid || 0) + gPart, [`khata/${kid}/cPaid`]:(+k2.cPaid || 0) + cPart,
+      [`khata/${kid}/payments/${pid}`]:{at:now, date:bizDate(now), cash:p.cash, online:p.online, by:S.role, sessionId:sid},
+      [`sessions/${sid}`]:{tableId:'', table:'Khata · ' + k2.name, type:'KhataPay', cat:k2.cat || '', customer:k2.name, khataId:kid, start:now, end:now, minutes:0, game:0, canteen:0, bill:amt,
+        discount:0, cash:p.cash, online:p.online, gCash, gOnline, gDisc:0, cCash, cOnline, cDisc:0, received:amt, amount:amt, method:p.method, by:S.role, date:bizDate(now)}};
+    if (done) { up[`khata/${kid}/status`] = 'paid'; up[`khata/${kid}/closedAt`] = now; }
+    try { await DB.update('', up); closeModal(); toast(`Received ${money(amt)} from ${k2.name}`); } catch(e) { toast(e.message, 1); btn.disabled = false; } };
+}
+async function khataWriteOff(kid){
+  if (!isAdmin()) return; const k = (S.khata || {})[kid]; if (!k) return; const bal = kBal(k);
+  if (!confirm(`Write off ${money(bal)} for ${k.name}? This money will not be collected.`)) return;
+  try { await DB.update('khata/' + kid, {writtenOff:(+k.writtenOff || 0) + bal, status:'writeoff', closedAt:DB.now()}); toast('Written off'); } catch(e) { toast(e.message, 1); }
+}
+async function delKhata(kid){ if (!isAdmin() || !confirm('Delete this khata record? (Payments already received stay in sales.)')) return;
+  try { await DB.remove('khata/' + kid); toast('Deleted'); } catch(e) { toast(e.message, 1); } }
 
 /* ---------------- bookings (staff side) ---------------- */
 const whenKey = b => b.date + pad(tmin(b.time)).padStart(5, '0');
@@ -785,7 +998,8 @@ function sv(r){
   const cc = split ? +r.cCash || 0 : isC ? cash : 0, co = split ? +r.cOnline || 0 : isC ? onl : 0;
   const disc = +r.discount || 0;
   return {rec:recOf(r), cash, onl, gc, go, cc, co, g:gc + go, c:cc + co, cant:+r.canteen || 0, disc,
-    gd:r.gDisc != null ? +r.gDisc || 0 : isC ? 0 : disc, cd:r.cDisc != null ? +r.cDisc || 0 : isC ? disc : 0, bill:+(r.bill ?? r.amount) || 0};
+    gd:r.gDisc != null ? +r.gDisc || 0 : isC ? 0 : disc, cd:r.cDisc != null ? +r.cDisc || 0 : isC ? disc : 0, bill:+(r.bill ?? r.amount) || 0,
+    k:+r.khata || 0, gk:+r.gKhata || 0, ck:+r.cKhata || 0, kp:r.type === 'KhataPay' ? recOf(r) : 0};
 }
 const playersOf = r => { const n = [...new Set((Array.isArray(r.frames) ? r.frames : Object.values(r.frames || {})).map(f => f && f.name).filter(Boolean))]; return n.length ? n.join(', ') : (r.customer || '—'); };
 const itemsOf = r => Array.isArray(r.items) ? r.items.filter(Boolean) : Object.values(r.items || {});
@@ -812,29 +1026,34 @@ async function loadSales(){
 function salesSummary(rows){
   const X = rows.map(r => ({r, x:sv(r)})), sum = k => X.reduce((a, o) => a + o.x[k], 0);
   const games = rows.filter(r => r.tableId), mins = games.reduce((a, r) => a + (+r.minutes || 0), 0);
-  const cat = {}; CATS.forEach(c => cat[c.k] = {n:0, m:0, c:0, o:0, d:0});
+  const cat = {}; CATS.forEach(c => cat[c.k] = {n:0, m:0, c:0, o:0, d:0, k:0});
   const byT = {};
-  X.forEach(({r, x}) => { if (!r.tableId) return; const k = catOf(r).k; cat[k].n++; cat[k].m += +r.minutes || 0; cat[k].c += x.gc; cat[k].o += x.go; cat[k].d += x.gd;
+  X.forEach(({r, x}) => { if (!r.tableId) return; const k = catOf(r).k; cat[k].n++; cat[k].m += +r.minutes || 0; cat[k].c += x.gc; cat[k].o += x.go; cat[k].d += x.gd; cat[k].k += x.gk;
     const t = r.table || '?'; byT[t] = byT[t] || {k, n:0, m:0, c:0, o:0}; byT[t].n++; byT[t].m += +r.minutes || 0; byT[t].c += x.gc; byT[t].o += x.go; });
-  const extra = (type, label) => { const L = X.filter(o => o.r.type === type); if (!L.length) return null;
+  const extra = (type, label) => { const L = X.filter(o => o.r.type === type && (o.x.gc || o.x.go)); if (!L.length) return null;
     return {label, n:L.length, c:L.reduce((a, o) => a + o.x.gc, 0), o:L.reduce((a, o) => a + o.x.go, 0)}; };
-  const ex = [extra('Advance', 'Booking advances'), extra('Refund', 'Booking refunds')].filter(Boolean);
+  const ex = [extra('Advance', 'Booking advances'), extra('Refund', 'Booking refunds'), extra('KhataPay', '📒 Khata recovered (games)')].filter(Boolean);
+  const kpC = X.filter(o => o.r.type === 'KhataPay'), kcC = kpC.reduce((a, o) => a + o.x.cc, 0), kcO = kpC.reduce((a, o) => a + o.x.co, 0);
   const gC = sum('gc'), gO = sum('go'), cC = sum('cc'), cO = sum('co');
-  const row = (name, n, m, c, o, d) => `<tr><td>${name}</td><td class="num">${n}</td><td class="num">${m == null ? '—' : hm(m)}</td><td class="num">${money(c)}</td><td class="num">${money(o)}</td><td class="num"><b>${money(c + o)}</b></td>${d === undefined ? '' : `<td class="num">${d ? money(d) : '—'}</td>`}</tr>`;
+  const row = (name, n, m, c, o, d, k) => `<tr><td>${name}</td><td class="num">${n}</td><td class="num">${m == null ? '—' : hm(m)}</td><td class="num">${money(c)}</td><td class="num">${money(o)}</td><td class="num"><b>${money(c + o)}</b></td>${d === undefined ? '' : `<td class="num">${k ? money(k) : '—'}</td><td class="num">${d ? money(d) : '—'}</td>`}</tr>`;
   return `<div class="stats">
     <div class="stat"><span>Total received</span><b>${money(sum('rec'))}</b></div>
     <div class="stat"><span>Games · Cash</span><b>${money(gC)}</b></div>
     <div class="stat"><span>Games · Online</span><b>${money(gO)}</b></div>
     <div class="stat"><span>Canteen · Cash</span><b>${money(cC)}</b></div>
     <div class="stat"><span>Canteen · Online</span><b>${money(cO)}</b></div>
+    <div class="stat"><span>📒 Khata given</span><b>${money(sum('k'))}</b></div>
+    <div class="stat"><span>📒 Khata recovered</span><b>${money(sum('kp'))}</b></div>
     <div class="stat"><span>Discounts</span><b>${money(sum('disc'))}</b></div>
     <div class="stat"><span>Play time</span><b>${Math.floor(mins / 60)}h ${mins % 60}m</b></div></div>
-    <div class="card scroll"><h4>By category (games)</h4><table class="list"><thead><tr><th>Category</th><th class="num">Bills</th><th class="num">Time</th><th class="num">Cash</th><th class="num">Online</th><th class="num">Received</th><th class="num">Disc.</th></tr></thead><tbody>
-      ${CATS.filter(c => cat[c.k].n).map(c => { const o = cat[c.k]; return row(`<span style="display:inline-flex;gap:8px;align-items:center"><span style="width:16px;height:16px;display:inline-flex">${c.ico}</span>${esc(c.k)}</span>`, o.n, o.m, o.c, o.o, o.d); }).join('')}
-      ${ex.map(e => row(e.label, e.n, null, e.c, e.o, 0)).join('')}
-      <tr class="sub"><td>Games total</td><td class="num"></td><td class="num">${hm(mins)}</td><td class="num">${money(gC)}</td><td class="num">${money(gO)}</td><td class="num">${money(gC + gO)}</td><td class="num">${money(sum('gd'))}</td></tr>
-      <tr><td>🥤 Canteen</td><td></td><td></td><td class="num">${money(cC)}</td><td class="num">${money(cO)}</td><td class="num"><b>${money(cC + cO)}</b></td><td class="num">${sum('cd') ? money(sum('cd')) : '—'}</td></tr>
-      <tr class="sub"><td>Grand total</td><td></td><td></td><td class="num">${money(gC + cC)}</td><td class="num">${money(gO + cO)}</td><td class="num">${money(sum('rec'))}</td><td class="num">${money(sum('disc'))}</td></tr>
+    <div class="card scroll"><h4>Games vs Canteen</h4><table class="list"><thead><tr><th>Category</th><th class="num">Bills</th><th class="num">Time</th><th class="num">Cash</th><th class="num">Online</th><th class="num">Received</th><th class="num">Khata</th><th class="num">Disc.</th></tr></thead><tbody>
+      ${CATS.filter(c => cat[c.k].n).map(c => { const o = cat[c.k]; return row(`<span style="display:inline-flex;gap:8px;align-items:center"><span style="width:16px;height:16px;display:inline-flex">${c.ico}</span>${esc(c.k)}</span>`, o.n, o.m, o.c, o.o, o.d, o.k); }).join('')}
+      ${ex.map(e => row(e.label, e.n, null, e.c, e.o, 0, 0)).join('')}
+      <tr class="sub"><td>Games total</td><td class="num"></td><td class="num">${hm(mins)}</td><td class="num">${money(gC)}</td><td class="num">${money(gO)}</td><td class="num">${money(gC + gO)}</td><td class="num">${money(sum('gk'))}</td><td class="num">${money(sum('gd'))}</td></tr>
+      <tr><td>🥤 Canteen sales</td><td></td><td></td><td class="num">${money(cC - kcC)}</td><td class="num">${money(cO - kcO)}</td><td class="num"><b>${money(cC + cO - kcC - kcO)}</b></td><td class="num">${sum('ck') ? money(sum('ck')) : '—'}</td><td class="num">${sum('cd') ? money(sum('cd')) : '—'}</td></tr>
+      ${kcC + kcO ? row('📒 Khata recovered (canteen)', kpC.filter(o => o.x.c).length, null, kcC, kcO, 0, 0) : ''}
+      <tr class="sub"><td>Canteen total</td><td></td><td></td><td class="num">${money(cC)}</td><td class="num">${money(cO)}</td><td class="num">${money(cC + cO)}</td><td class="num">${money(sum('ck'))}</td><td class="num">${money(sum('cd'))}</td></tr>
+      <tr class="sub"><td>Grand total</td><td></td><td></td><td class="num">${money(gC + cC)}</td><td class="num">${money(gO + cO)}</td><td class="num">${money(sum('rec'))}</td><td class="num">${money(sum('k'))}</td><td class="num">${money(sum('disc'))}</td></tr>
     </tbody></table></div>
     ${Object.keys(byT).length ? `<div class="card scroll"><h4>By game</h4><table class="list"><thead><tr><th>Game</th><th class="num">Bills</th><th class="num">Time</th><th class="num">Cash</th><th class="num">Online</th><th class="num">Received</th></tr></thead><tbody>
       ${Object.entries(byT).sort((a, b) => CATS.findIndex(c => c.k === a[1].k) - CATS.findIndex(c => c.k === b[1].k) || (b[1].c + b[1].o) - (a[1].c + a[1].o)).map(([k, o]) => row(esc(k) + ` <span class="mute sm">· ${esc(o.k)}</span>`, o.n, o.m, o.c, o.o)).join('')}</tbody></table></div>` : ''}`;
@@ -846,12 +1065,15 @@ function salesCanteen(rows){
   L.forEach(r => { itemsOf(r).forEach(i => { const k = i.name || '?'; it[k] = it[k] || {q:0, a:0}; it[k].q += +i.qty || 1; it[k].a += (+i.price || 0) * (+i.qty || 1); });
     if (r.tableId) atGames += +r.canteen || 0; else counter += +r.canteen || 0; });
   const X = L.map(r => ({r, x:sv(r)})), sum = k => X.reduce((a, o) => a + o.x[k], 0), gross = atGames + counter;
+  const kRec = rows.filter(r => r.type === 'KhataPay').reduce((a, r) => a + sv(r).c, 0);
   return `<div class="stats">
     <div class="stat"><span>Canteen sale (items)</span><b>${money(gross)}</b></div>
     <div class="stat"><span>Cash</span><b>${money(sum('cc'))}</b></div>
     <div class="stat"><span>Online</span><b>${money(sum('co'))}</b></div>
     <div class="stat"><span>Discount</span><b>${money(sum('cd'))}</b></div>
-    <div class="stat"><span>Received</span><b>${money(sum('c'))}</b></div></div>
+    <div class="stat"><span>Received</span><b>${money(sum('c'))}</b></div>
+    <div class="stat"><span>📒 Khata given</span><b>${money(sum('ck'))}</b></div>
+    <div class="stat"><span>📒 Khata recovered</span><b>${money(kRec)}</b></div></div>
     <div class="card scroll"><h4>Items sold</h4><table class="list"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>
       ${Object.entries(it).sort((a, b) => b[1].a - a[1].a).map(([k, o]) => `<tr><td>${esc(k)}</td><td class="num">${o.q}</td><td class="num">${money(o.a)}</td></tr>`).join('')}
       <tr class="sub"><td>Total</td><td class="num">${Object.values(it).reduce((a, o) => a + o.q, 0)}</td><td class="num">${money(gross)}</td></tr></tbody></table>
@@ -861,17 +1083,17 @@ function salesCanteen(rows){
         <td class="num">${money(r.canteen)}</td><td class="num">${money(x.cc)}</td><td class="num">${money(x.co)}</td><td class="num">${x.cd ? money(x.cd) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function salesBills(rows, multi){
-  return `<div class="card scroll"><h4>All bills</h4><table class="list"><thead><tr>${multi ? '<th>Date</th>' : ''}<th>Game</th><th>Category</th><th>Players</th><th>Time</th><th class="num">Min</th><th class="num">Bill</th><th class="num">Game cash</th><th class="num">Game online</th><th class="num">Canteen cash</th><th class="num">Canteen online</th><th class="num">Disc.</th><th>By</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>
-    ${rows.map(r => { const x = sv(r); return `<tr>${multi ? `<td>${prettyDate(r.date)}</td>` : ''}<td>${esc(r.table)}</td><td>${esc(r.tableId ? catOf(r).k : r.type === 'Canteen' ? 'Canteen' : (r.cat || ''))}</td><td>${esc(playersOf(r))}</td><td>${r.tableId ? fmtTime(r.start) + ' – ' + fmtTime(r.end) : fmtTime(r.end)}</td>
-      <td class="num">${r.minutes || '—'}</td><td class="num">${money(x.bill)}</td><td class="num">${money(x.gc)}</td><td class="num">${money(x.go)}</td><td class="num">${money(x.cc)}</td><td class="num">${money(x.co)}</td><td class="num">${x.disc ? money(x.disc) : '—'}</td><td>${esc(r.by)}</td>
+  return `<div class="card scroll"><h4>All bills</h4><table class="list"><thead><tr>${multi ? '<th>Date</th>' : ''}<th>Game</th><th>Category</th><th>Players</th><th>Time</th><th class="num">Min</th><th class="num">Bill</th><th class="num">Game cash</th><th class="num">Game online</th><th class="num">Canteen cash</th><th class="num">Canteen online</th><th class="num">Khata</th><th class="num">Disc.</th><th>By</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>
+    ${rows.map(r => { const x = sv(r); return `<tr>${multi ? `<td>${prettyDate(r.date)}</td>` : ''}<td>${esc(r.table)}</td><td>${esc(r.tableId ? catOf(r).k : r.type === 'Canteen' ? 'Canteen' : r.type === 'KhataPay' ? 'Khata payment' : (r.cat || ''))}</td><td>${esc(playersOf(r))}${r.specialRate != null ? '<span class="tag">special rate</span>' : ''}</td><td>${r.tableId ? fmtTime(r.start) + (r.manualStart ? '✎' : '') + ' – ' + fmtTime(r.end) + (r.manualEnd ? '✎' : '') : fmtTime(r.end)}</td>
+      <td class="num">${r.minutes || '—'}</td><td class="num">${money(x.bill)}</td><td class="num">${money(x.gc)}</td><td class="num">${money(x.go)}</td><td class="num">${money(x.cc)}</td><td class="num">${money(x.co)}</td><td class="num">${x.k ? money(x.k) : '—'}</td><td class="num">${x.disc ? money(x.disc) : '—'}</td><td>${esc(r.by)}</td>
       ${isAdmin() ? `<td><button class="btn sm ghost" onclick="delSession('${r.id}')">✕</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
 }
 async function delSession(id){ if (!confirm('Delete this sale entry?')) return; try { await DB.remove('sessions/' + id); toast('Deleted'); loadSales(); } catch(e) { toast(e.message, 1); } }
 function exportCSV(){
   const rows = S.salesRows || []; if (!rows.length) return toast('Nothing to export', 1);
-  const head = ['Date','Game','Category','Players','Start','End','Minutes','Game amount','Canteen amount','Bill','Advance used','Game cash','Game online','Canteen cash','Canteen online','Total cash','Total online','Received','Discount','Canteen items','By'];
-  const lines = [head, ...rows.slice().reverse().map(r => { const x = sv(r); return [r.date, r.table, r.tableId ? catOf(r).k : r.type === 'Canteen' ? 'Canteen' : (r.cat || ''), playersOf(r), fmtTime(r.start), fmtTime(r.end), r.minutes, r.game ?? '', x.cant, x.bill, r.advance || '',
-    x.gc, x.go, x.cc, x.co, x.cash, x.onl, x.rec, x.disc, itemsOf(r).map(i => `${i.qty}x ${i.name}`).join('; '), r.by]; })]
+  const head = ['Date','Game','Category','Players','Start','End','Minutes','Game amount','Canteen amount','Bill','Advance used','Game cash','Game online','Canteen cash','Canteen online','Total cash','Total online','Received','Khata (pending)','Discount','Special rate /min','Manual time','Canteen items','By'];
+  const lines = [head, ...rows.slice().reverse().map(r => { const x = sv(r); return [r.date, r.table, r.tableId ? catOf(r).k : r.type === 'Canteen' ? 'Canteen' : r.type === 'KhataPay' ? 'Khata payment' : (r.cat || ''), playersOf(r), fmtTime(r.start), fmtTime(r.end), r.minutes, r.game ?? '', x.cant, x.bill, r.advance || '',
+    x.gc, x.go, x.cc, x.co, x.cash, x.onl, x.rec, x.k || '', x.disc, r.specialRate != null ? nfmt(r.specialRate) : '', (r.manualStart ? 'start ' : '') + (r.manualEnd ? 'end' : ''), itemsOf(r).map(i => `${i.qty}x ${i.name}`).join('; '), r.by]; })]
     .map(a => a.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type:'text/csv'}));
   a.download = `strikeserve_sales_${S.from}_to_${S.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
@@ -896,15 +1118,17 @@ function viewCashbook(){
 /* ek book (cash/online) ke liye saari movements: {date, desc, in, out, id?, o} */
 function cbMoves(book, ses, ents){
   const mv = [], day = {};
-  Object.values(ses || {}).forEach(r => { const x = sv(r), d = r.date; if (!d) return; day[d] = day[d] || {g:0, c:0, a:0, rf:0};
+  Object.values(ses || {}).forEach(r => { const x = sv(r), d = r.date; if (!d) return; day[d] = day[d] || {g:0, c:0, a:0, rf:0, k:0};
     const gv = book === 'cash' ? x.gc : x.go, cv = book === 'cash' ? x.cc : x.co;
+    if (r.type === 'KhataPay') { day[d].k += gv + cv; return; }
     if (r.type === 'Advance') day[d].a += gv; else if (r.type === 'Refund') day[d].rf += gv; else day[d].g += gv;
     day[d].c += cv; });
   Object.entries(day).forEach(([d, o]) => {
     if (o.g) mv.push({date:d, o:0, desc:'Games sales', in:Math.max(0, o.g), out:Math.max(0, -o.g)});
     if (o.c) mv.push({date:d, o:1, desc:'Canteen sales', in:Math.max(0, o.c), out:Math.max(0, -o.c)});
     if (o.a) mv.push({date:d, o:2, desc:'Booking advances', in:o.a, out:0});
-    if (o.rf) mv.push({date:d, o:3, desc:'Booking refunds', in:0, out:-o.rf}); });
+    if (o.rf) mv.push({date:d, o:3, desc:'Booking refunds', in:0, out:-o.rf});
+    if (o.k) mv.push({date:d, o:4, desc:'Khata recovered', in:o.k, out:0}); });
   Object.entries(ents || {}).forEach(([id, e]) => { const a = +e.amount || 0; let i = 0, o = 0, desc = e.desc || '';
     if (e.kind === 'in' && e.book === book) i = a; else if (e.kind === 'out' && e.book === book) o = a;
     else if (e.kind === 'c2o') { if (book === 'cash') o = a; else i = a; desc = desc || 'Deposit to online/bank'; }
@@ -994,7 +1218,7 @@ function viewSettings(){
   <div class="card"><div class="cardhead"><h4>Games</h4><button class="btn sm primary" onclick="editTable()">+ Add game</button></div><div id="tblAdmin"></div></div>
   <div class="card"><div class="cardhead"><h4>Canteen items</h4><button class="btn sm primary" onclick="editItem()">+ Add item</button></div><div id="cntAdmin"></div></div>
   <div class="card danger-zone"><h4>Danger zone</h4>
-    <p class="mute sm" style="margin-bottom:12px">Reset test data deletes all sales, bookings, payment screenshots, CashBook entries and running games.
+    <p class="mute sm" style="margin-bottom:12px">Reset test data deletes all sales, bookings, payment screenshots, khata, CashBook entries and running games.
     Club settings, games, rates, peak hours, canteen items and opening balances are kept.</p>
     <button class="btn danger" onclick="resetModal()">Reset test data</button></div>`;
 }
@@ -1002,7 +1226,7 @@ async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new Te
 function resetModal(){
   if (!isAdmin()) return;
   openModal(`<h3>Reset test data</h3>
-    <p class="mute sm" style="margin-bottom:12px">All sales, bookings, screenshots and CashBook entries will be deleted permanently. Running games will be cleared.</p>
+    <p class="mute sm" style="margin-bottom:12px">All sales, bookings, screenshots, khata and CashBook entries will be deleted permanently. Running games will be cleared.</p>
     <label>Reset password<input type="password" id="rs_pw" autocomplete="off" autofocus></label>
     <div class="mact"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn danger" id="rs_go">Reset</button></div>`);
   const go = async () => {
@@ -1011,7 +1235,7 @@ function resetModal(){
       if (!window.crypto || !crypto.subtle) throw new Error('Open the app over https to use reset');
       if (await sha256($('#rs_pw').value) !== RESET_HASH) { btn.disabled = false; return toast('Wrong reset password', 1); }
       if (!confirm('Delete ALL sales, bookings and CashBook entries? This cannot be undone.')) { btn.disabled = false; return; }
-      const up = {sessions:null, bookings:null, shots:null, slots:null, 'cashbook/entries':null};
+      const up = {sessions:null, bookings:null, shots:null, slots:null, khata:null, 'cashbook/entries':null};
       Object.keys(S.tables || {}).forEach(id => Object.assign(up, {[`tables/${id}/status`]:'free', [`tables/${id}/live`]:null, [`tables/${id}/start`]:null, [`tables/${id}/customer`]:null, [`tables/${id}/startedBy`]:null}));
       await DB.update('', up); closeModal(); toast('Test data cleared');
     } catch(e) { toast(e.message, 1); btn.disabled = false; }
@@ -1063,19 +1287,24 @@ function editTable(id){
 }
 function renderCanteenAdmin(){
   const el = $('#cntAdmin'); if (!el) return; const list = canteenList();
-  el.innerHTML = list.length ? `<div class="scroll"><table class="list"><thead><tr><th>Item</th><th class="num">Price</th><th></th></tr></thead><tbody>
-    ${list.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${money(c.price)}</td>
+  el.innerHTML = list.length ? `<div class="scroll"><table class="list"><thead><tr><th>Item</th><th>Category</th><th class="num">Price</th><th></th></tr></thead><tbody>
+    ${list.map(c => `<tr><td>${esc(c.emoji || '🍽️')} ${esc(c.name)}</td><td>${esc(ccatOf(c))}</td><td class="num">${money(c.price)}</td>
       <td class="num"><button class="btn sm" onclick="editItem('${c.id}')">Edit</button> <button class="btn sm ghost" onclick="delItem('${c.id}')">Delete</button></td></tr>`).join('')}
     </tbody></table></div>` : `<div class="empty">No canteen items yet.</div>`;
 }
 function editItem(id){
-  const c = id ? (S.canteen || {})[id] : {name:'', price:''};
+  const c = id ? (S.canteen || {})[id] : {name:'', price:'', cat:'Drinks', emoji:'🥤'};
+  const cats = [...new Set([...DEF_CCATS, ...canteenList().map(ccatOf)])];
+  let emo = c.emoji || '🍽️';
   openModal(`<h3>${id ? 'Edit' : 'Add'} canteen item</h3>
     <label>Item name<input id="ci_name" value="${esc(c.name)}" placeholder="Cold drink" autofocus></label>
-    <label>Price (${CURRENCY})<input id="ci_price" type="number" min="0" value="${esc(c.price)}" inputmode="numeric"></label>
+    <div class="row2"><label>Price (${CURRENCY})<input id="ci_price" type="number" min="0" value="${esc(c.price)}" inputmode="numeric"></label>
+    <label>Category<input id="ci_cat" list="ci_cats" value="${esc(ccatOf(c))}"><datalist id="ci_cats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label></div>
+    <label>Icon</label><div class="emopick" id="ci_emo">${[...new Set([emo, ...CEMO])].map(e => `<button type="button" class="${e === emo ? 'on' : ''}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}</div>
     <div class="mact"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="ci_save">Save</button></div>`);
+  $('#ci_emo').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; emo = b.dataset.e; document.querySelectorAll('#ci_emo button').forEach(x => x.classList.toggle('on', x === b)); };
   $('#ci_save').onclick = async () => {
-    const v = {name:$('#ci_name').value.trim(), price:+$('#ci_price').value || 0};
+    const v = {name:$('#ci_name').value.trim(), price:+$('#ci_price').value || 0, cat:$('#ci_cat').value.trim() || 'Other', emoji:emo};
     if (!v.name) return toast('Enter item name', 1);
     try { if (id) await DB.update('canteen/' + id, v); else await DB.push('canteen', v); closeModal(); toast('Saved'); } catch(e) { toast(e.message, 1); }
   };
